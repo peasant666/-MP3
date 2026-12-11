@@ -1,0 +1,40 @@
+name: Build BYD Car MP3 APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Build Debug APK
+        run: |
+          if [ -f "settings.gradle.kts" ]; then
+            gradle assembleDebug
+          elif [ -f "BydYuanMp3Player/settings.gradle.kts" ]; then
+            cd BydYuanMp3Player && gradle assembleDebug
+          else
+            echo "未找到工程文件，当前目录内容：" && ls -la && exit 1
+          fi
+
+      - name: Upload BYD Car MP3 APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: byd-yuan-mp3-debug-apk
+          path: "**/app/build/outputs/apk/debug/app-debug.apk"
