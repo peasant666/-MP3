@@ -1,0 +1,1 @@
+-keep class com.bydyuan.mp3player.model.** { *; }
